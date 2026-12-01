@@ -386,32 +386,22 @@ else:
 
     # 3. Synthèse sous forme de KPIs (Métriques globales sur la période)
     st.markdown("##### 📌 Synthèse sur la période sélectionnée")
-    col_kpi1, col_kpi2, col_kpi3, col_kpi4 = st.columns(4)
-
-    has_rel = (
-        "reliability_score" in df_raw.columns
-        and df_raw["reliability_score"].notna().any()
-    )
-    if has_rel:
-        mean_score = float(df_raw["reliability_score"].dropna().mean())
-        label_score = (
-            "Score de fiabilité"
-            if periode_param == "1h"
-            else "Score de fiabilité moyen"
-        )
-        col_kpi1.metric(
-            label_score,
-            f"{mean_score:.1f} %",
-        )
+    if periode_param == "1h":
+        col_kpi2, col_kpi3, col_kpi4 = st.columns(3)
     else:
-        col_kpi1.metric(
-            (
-                "Score de fiabilité"
-                if periode_param == "1h"
-                else "Score de fiabilité moyen"
-            ),
-            "N/A",
+        col_kpi1, col_kpi2, col_kpi3, col_kpi4 = st.columns(4)
+        has_rel = (
+            "reliability_score" in df_raw.columns
+            and df_raw["reliability_score"].notna().any()
         )
+        if has_rel:
+            mean_score = float(df_raw["reliability_score"].dropna().mean())
+            col_kpi1.metric(
+                "Score de fiabilité moyen",
+                f"{mean_score:.1f} %",
+            )
+        else:
+            col_kpi1.metric("Score de fiabilité moyen", "N/A")
 
     if (
         "num_bikes_available" in df_raw.columns
@@ -579,7 +569,8 @@ else:
             )
 
         if (
-            "reliability_score" in df_raw.columns
+            periode_param != "1h"
+            and "reliability_score" in df_raw.columns
             and df_raw["reliability_score"].notna().any()
         ):
             df_table["Fiabilité (%)"] = df_raw["reliability_score"].round(1)

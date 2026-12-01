@@ -127,9 +127,9 @@ class StationService:
             Ne renvoie rien si la station n'est pas identifiable.
         """
         statut = self.status_dao.get_latest_status(station_id)
-        s_horaire = self.hourly_dao.get_latest_hourly_status(station_id)
         if not statut:
             return None
+        s_horaire = self.hourly_dao.get_latest_hourly_status(station_id)
         return self._build_current_status_dict(statut, s_horaire)
 
     def get_stations_current_statuses(self, station_ids: list[str]) -> dict[str, dict]:
@@ -183,16 +183,16 @@ class StationService:
         """
         end_time = datetime.now(UTC)
         if time_period == TimePeriod.une_heure:
-            start_time = datetime.now(UTC) - timedelta(hours=1)
+            start_time = end_time - timedelta(hours=1)
             statut = self.status_dao.get_one_station_history(
                 station_id, start_time, end_time
             )
-            s_horaire = self.hourly_dao.get_hourly_stats(
-                station_id, start_time, end_time
-            )
+            # s_horaire = self.hourly_dao.get_hourly_stats(
+            #     station_id, start_time, end_time
+            # )
             if not statut:
                 return []
-            reliability_score = s_horaire[0].reliability_score if s_horaire else None
+            # reliability_score = s_horaire[0].reliability_score if s_horaire else None
             return [
                 {
                     "station_id": s.station_id,
@@ -204,14 +204,15 @@ class StationService:
                     "full_ratio": self._compute_full_ratio(
                         s.num_bikes_available, s.operational_capacity
                     ),
-                    "reliability_score": reliability_score,
+                    # "reliability_score": reliability_score,
                 }
                 for s in statut
             ]
         elif time_period == TimePeriod.vingt_quatre_heures:
-            start_time = datetime.now(UTC) - timedelta(days=1)
+            end_hour = end_time.replace(minute=0, second=0, microsecond=0)
+            start_time = end_hour - timedelta(hours=24)
             s_horaire = self.hourly_dao.get_hourly_stats(
-                station_id, start_time, end_time
+                station_id, start_time, end_hour - timedelta(hours=1)
             )
             if not s_horaire:
                 return []
@@ -242,10 +243,10 @@ class StationService:
                 for s in s_horaire
             ]
         elif time_period in [TimePeriod.sept_jours, TimePeriod.trente_jours]:
-            start_time = datetime.now(UTC) - (
-                timedelta(days=7)
+            start_time = end_time - (
+                timedelta(days=6)
                 if time_period == TimePeriod.sept_jours
-                else timedelta(days=30)
+                else timedelta(days=29)
             )
             s_quotidienne = self.hourly_dao.aggregate_daily_stats(
                 station_id, start_time.date(), end_time.date()
@@ -358,6 +359,7 @@ class StationService:
             hourly_status = hourly_statuses.get(sid)
             if criteria.score_min is not None and (
                 not hourly_status
+                or hourly_status.reliability_score is None
                 or hourly_status.reliability_score < criteria.score_min
             ):
                 continue
