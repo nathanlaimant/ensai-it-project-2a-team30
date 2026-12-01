@@ -271,8 +271,8 @@ class StationStatusHourlyDAO:
             Liste des statistiques journalières agrégées de la station.
             Renvoie une liste vide si la station n'est pas identifiable ou que les bornes chronologiques
             ne sont pas présentes dans la base de données.
-            Les cles : stat_date, station_id, sample_count, avg_operational_capacity,
-            avg_num_bikes_available, avg_num_docks_available, empty_duration_sec, full_duration,
+            Les cles : stat_date, station_id, hours_cnt, sample_count, avg_operational_capacity,
+            avg_num_bikes_available, avg_num_docks_available, empty_duration_sec, full_duration_sec,
             empty_events_cnt, full_events_cnt, avg_reliability_score
         """
         if not station_id:
@@ -312,6 +312,7 @@ class StationStatusHourlyDAO:
                         SELECT
                             date_trunc('day', bucket_hour)::date AS stat_date,
                             station_id,
+                            COUNT(*)::int AS hours_cnt,
                             SUM(sample_count) AS sample_count,
                             ROUND(AVG(avg_operational_capacity)::real)::int AS avg_operational_capacity,
                             ROUND(AVG(avg_num_bikes_available)::real)::int AS avg_num_bikes_available,

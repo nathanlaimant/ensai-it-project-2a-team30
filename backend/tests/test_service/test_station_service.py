@@ -280,6 +280,7 @@ def test_get_station_history_daily(station_service, hourly_dao):
         {
             "station_id": "st_101",
             "stat_date": date(2026, 1, 1),
+            "hours_cnt": 24,
             "avg_operational_capacity": 30.0,
             "avg_num_bikes_available": 10.0,
             "avg_num_docks_available": 20.0,
@@ -292,10 +293,11 @@ def test_get_station_history_daily(station_service, hourly_dao):
         {
             "station_id": "st_101",
             "stat_date": date(2026, 1, 2),
+            "hours_cnt": 4,
             "avg_operational_capacity": 30.0,
             "avg_num_bikes_available": 15.0,
             "avg_num_docks_available": 15.0,
-            "full_duration_sec": 0,
+            "full_duration_sec": 3600,
             "empty_duration_sec": 0,
             "full_events_cnt": 0,
             "empty_events_cnt": 0,
@@ -307,7 +309,11 @@ def test_get_station_history_daily(station_service, hourly_dao):
     # Test 7 jours
     h7 = station_service.get_station_history("st_101", TimePeriod.sept_jours)
     assert len(h7) == 2
+    assert h7[0]["full_duration_ratio"] == pytest.approx(7200 / (24 * 3600))
+    assert h7[0]["empty_duration_ratio"] == pytest.approx(1800 / (24 * 3600))
     assert h7[0]["avg_full_duration"] == 3600.0
+    assert h7[1]["full_duration_ratio"] == pytest.approx(3600 / (4 * 3600))
+    assert h7[1]["empty_duration_ratio"] == 0.0
     assert h7[1]["avg_full_duration"] == 0
 
     # Test 30 jours
