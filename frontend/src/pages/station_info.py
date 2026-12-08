@@ -197,8 +197,8 @@ if station_status:
     else:
         st.info(f"ℹ️ **État de la station : {etat}**")
 
-    if station_status.get("full_ratio") is not None:
-        taux_remplissage = float(station_status["full_ratio"])
+    if station_status["full_ratio"] is not None:
+        taux_remplissage = 100 * float(station_status["full_ratio"])
     else:
         cap_op = station_status.get("operational_capacity") or 0
         docks_dispo = station_status.get("num_docks_available") or 0
