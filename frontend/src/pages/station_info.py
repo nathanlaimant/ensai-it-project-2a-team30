@@ -327,9 +327,12 @@ else:
             .reset_index(drop=True)
         )
         if periode_param in ["7j", "30j"]:
-            df_raw["Période"] = df_raw["datetime"].dt.strftime("%d/%m/%Y")
+            periode_labels = df_raw["datetime"].dt.strftime("%d/%m/%Y")
         else:
-            df_raw["Période"] = df_raw["datetime"].dt.strftime("%d/%m/%Y %H:%M")
+            periode_labels = df_raw["datetime"].dt.strftime("%d/%m/%Y %H:%M")
+        df_raw["Période"] = pd.Categorical(
+            periode_labels, categories=periode_labels.unique(), ordered=True
+        )
     else:
         df_raw["Période"] = [f"Relevé {i + 1}" for i in range(len(df_raw))]
 
